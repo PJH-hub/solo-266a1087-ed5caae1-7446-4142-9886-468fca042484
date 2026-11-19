@@ -9,7 +9,12 @@ from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.responses import JSONResponse
 
 from . import config, csv_parser, db, services
-from .schemas import ReportResponse, SourcesResponse, UploadResponse
+from .schemas import (
+    ReportResponse,
+    SamplesResponse,
+    SourcesResponse,
+    UploadResponse,
+)
 from .services import VersionConflictError
 
 
@@ -119,6 +124,16 @@ async def get_report(plan_date: str):
 )
 async def list_sources():
     return services.list_sources()
+
+
+@app.get(
+    "/api/samples/{plan_date}",
+    response_model=SamplesResponse,
+    summary="按截点回溯某计划起飞日的训练样本",
+)
+async def get_training_samples(plan_date: str):
+    plan_date = _parse_iso_date(plan_date, "plan_date")
+    return services.get_training_samples(plan_date)
 
 
 @app.get("/health", summary="健康检查")

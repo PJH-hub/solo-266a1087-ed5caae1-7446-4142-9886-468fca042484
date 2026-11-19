@@ -19,11 +19,6 @@ def client(tmp_path, monkeypatch):
         yield c
 
 
-@pytest.fixture()
-def db_path(client, tmp_path):
-    return str(tmp_path / "test_airport.db")
-
-
 def csv_bytes(text: str) -> bytes:
     return text.encode("utf-8")
 

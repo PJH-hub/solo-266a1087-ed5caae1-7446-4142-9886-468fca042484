@@ -21,6 +21,7 @@ class UploadResponse(BaseModel):
     replaced: bool
     row_count: int
     recomputed_dates: list[str]
+    received_at: str
 
 
 class FactOut(BaseModel):
@@ -55,3 +56,37 @@ class SourcesResponse(BaseModel):
 class RepairResponse(BaseModel):
     checked_dates: list[str]
     results: list[dict] = Field(default_factory=list)
+
+
+class SourceSelection(BaseModel):
+    kind: Literal["plan", "landing"]
+    file_date: str
+    present: bool
+    version: int | None = None
+
+
+class TrainingSampleOut(BaseModel):
+    flight_no: str
+    plan_status: Literal["normal"]
+    sched_airport: str
+    sched_arr_min: int
+    actual_airport: str
+    actual_arr_min: int
+    delay_min: int = Field(ge=0)
+    source_versions: dict[str, int]
+
+
+class SampleCutoffs(BaseModel):
+    plan: str
+    landing: str
+
+
+class SamplesResponse(BaseModel):
+    plan_date: str
+    status: Literal["ok", "pending", "incomplete", "untraceable"]
+    missing_sources: list[str] = Field(default_factory=list)
+    unfinished_ingests: list[int] = Field(default_factory=list)
+    cutoffs: SampleCutoffs
+    selections: dict[str, SourceSelection]
+    waited_for_ingests: list[int] = Field(default_factory=list)
+    samples: list[TrainingSampleOut] = Field(default_factory=list)
